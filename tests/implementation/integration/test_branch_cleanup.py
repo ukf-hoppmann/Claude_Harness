@@ -159,6 +159,24 @@ class BranchCleanupTest(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn("coding_patterns", p.stderr)
 
+    def test_single_non_origin_remote_is_used_with_notice(self):
+        self.branch("claude/done", merged=True)
+        git(self.w, "remote", "rename", "origin", "upstream")
+        p = self.run_script()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("einzige vorhandene Remote 'upstream'", p.stdout)
+        self.assertIn(":refs/heads/claude/done", p.stdout)
+
+    def test_missing_remote_errors_with_hint(self):
+        git(self.w, "remote", "rename", "origin", "upstream")
+        git(self.w, "remote", "add", "second", str(self.b))
+        p = self.run_script()
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("Vorhandene Remotes: second, upstream", p.stderr)
+        p = self.run_script(None, "--remote", "nope")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("--remote NAME", p.stderr)
+
     def test_outside_repo_fails(self):
         with tempfile.TemporaryDirectory() as d:
             p = self.run_script(d)
