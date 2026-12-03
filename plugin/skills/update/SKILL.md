@@ -61,7 +61,11 @@ the script itself.
 8. Cloud copy (project root only; a subproject has none): `cloud_export.py`
    below means
    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cloud_export.py" <target folder>`.
-   Run it with `--status` (`missing`, `current`, or `outdated`), then:
+   Run it with `--status` (`missing`, `current`, `outdated`, or `newer`), then:
+   - status `newer`: the copy comes from a newer plugin than the installed one.
+     Never export (the script refuses; an export would downgrade the copy).
+     Say so, name both versions, and ask the user to update the plugin and run
+     `update` again. Removing the copy (below) stays possible.
    - `cloud.export` is `true`, `missing` or `outdated`: run it without an
      option and show the preview (one line per file, the diff of every
      update). A file marked `(edited)` was changed by hand or is not from an

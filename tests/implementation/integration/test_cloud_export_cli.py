@@ -96,6 +96,31 @@ class StatusTest(CliTestCase):
         self.assertEqual(tree(self.project), before)
 
 
+class DowngradeTest(CliTestCase):
+    def newer_copy(self):
+        self.run_cli("--write")
+        manifest = self.project / ".claude-harness/runtime/manifest.json"
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["plugin_version"] = "99.0.0"
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_a_copy_from_a_newer_plugin_is_refused_and_nothing_is_written(self):
+        self.newer_copy()
+        before = tree(self.project)
+        for options in ((), ("--write",)):
+            result = self.run_cli(*options)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("error: the copy is version 99.0.0, newer than this plugin", result.stdout)
+        self.assertEqual(tree(self.project), before)
+        self.assertEqual(self.lines(self.run_cli("--status"), "status: "), ["status: newer"])
+
+    def test_removal_still_works_for_a_newer_copy(self):
+        self.newer_copy()
+        result = self.run_cli("--remove", "--write")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.project / ".claude-harness/runtime/manifest.json").exists())
+
+
 class RemoveTest(CliTestCase):
     def test_removal_preview_lists_the_deletions_and_writes_nothing(self):
         self.run_cli("--write")

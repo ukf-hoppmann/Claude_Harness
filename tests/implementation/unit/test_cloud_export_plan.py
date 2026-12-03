@@ -133,6 +133,22 @@ class RepeatedExportTest(PlanTestCase):
         })
         self.assertEqual(export_status(self.plugin, self.project), "outdated")
 
+    def test_a_copy_from_a_newer_plugin_is_never_downgraded(self):
+        make_plugin(self.plugin, version="1.10.0")
+        self.export()
+        make_plugin(self.plugin, version="1.9.0")  # numeric, not textual: 1.10.0 is newer than 1.9.0
+        self.assertEqual(export_status(self.plugin, self.project), "newer")
+        with self.assertRaisesRegex(ExportError, "newer than this plugin"):
+            plan_export(self.plugin, self.project)
+
+    def test_an_unreadable_copy_version_is_not_newer(self):
+        self.export()
+        manifest = self.project / MANIFEST_FILE
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["plugin_version"] = "dev"
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(export_status(self.plugin, self.project), "outdated")
+
     def test_a_new_plugin_version_updates_the_manifest(self):
         self.export()
         make_plugin(self.plugin, version="1.1.0")
