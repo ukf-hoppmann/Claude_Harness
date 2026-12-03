@@ -9,9 +9,10 @@
 - Decided: Ablauf „Mindmap ordnen“ auf Anfrage, Vorschlag vorher/nachher, ein Ja, dann Ausführung (2026-12-03)
 - Decided: Unterknoten ohne Frage; Hauptäste, Umbenennen, Verschieben nur nach Ja; Löschen, Markieren, andere Maps nur auf ausdrücklichen Wunsch (2026-12-03)
 - Decided: Eingaben der neuen Viewer-Tools stehen nicht in `api.md`, Verweis auf `tools/list` (2026-12-03)
+- Decided: Kein eigenes Release; die Änderung läuft im ausstehenden 0.15.0 mit (2026-12-03)
 - References: `plugin/skills/todo/SKILL.md` (Topic tree), `api.md` (Tool-Tabelle), Test `test_todo_skill_topic_tree.py`; Vorgänger `STORY-061` (2026-12-03)
 
-State confirmed after entry 2026-12-03 — Mindmap gruppiert nach Arbeitszusammenhang (b5605150a0aa)
+State confirmed after entry 2026-12-03 — Release (6fbb73ed96fc)
 
 ## 2026-12-03 — Mindmap gruppiert nach Arbeitszusammenhang
 
@@ -30,3 +31,13 @@ State confirmed after entry 2026-12-03 — Mindmap gruppiert nach Arbeitszusamme
 ### Open
 
 - keine
+
+## 2026-12-03 — Release
+
+### Discussed
+
+- Es gibt noch keinen Release-Tag; 0.15.0 wartet auf die Bestätigung von `STORY-061`. Optionen: im 0.15.0 mitlaufen oder eigenes 0.15.1.
+
+### Decided
+
+- Im 0.15.0 mitlaufen (Entscheidung des Owners); die Version bleibt unverändert.
