@@ -64,6 +64,14 @@ Nach einem Plugin-Update bringt `/claude-harness:update` die Config auf den
 aktuellen Stand: Er ergänzt fehlende Einstellungen, Module und Erklärungen
 aus der Vorlage und fragt nur, wo etwas zu entscheiden ist.
 
+Dasselbe ohne KI, im Terminal: `python3 /pfad/zu/Claude_Harness/human-scripts/harness_update.py`
+(im Zielprojekt ausführen; `--help` nennt alle Rückfragen). Das Skript ruft
+nur die vorhandenen Skripte aus `plugin/scripts/` auf, nimmt immer diesen
+Checkout statt des Plugin-Caches und stuft eine neuere Cloud-Kopie nie zurück.
+Nur Dokumente für neu eingeschaltete Module und Schema-Migrationen bleiben
+der KI (`/claude-harness:init` bzw. `/claude-harness:update`). Mit `--dry-run`
+zeigt es nur, was geschehen würde.
+
 Teilprojekte: In einem Repository mit mehreren Teilen, etwa einer Anwendung
 mit Plugins, bekommt jedes Teilprojekt eigene Config, Doku, Backlog und
 Architekturregeln in seinem Ordner. `/claude-harness:init` richtet ein

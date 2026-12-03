@@ -125,3 +125,33 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Format 3, dann API-Regel, dann Dateimodus-Mindmap, am Ende ein
     gemeinsames Release. Umgesetzt (A, B, C); wartet auf die Bestätigung
     des Owners, Release 0.15.0 vorbereitet.
+
+- `NEW-update-skript` **Update per Kommandozeile (human-scripts/harness_update.py)**
+  - Type: Story.
+  - Parent: None.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Owner kann ein Projekt auf den Stand des Plugins im Checkout
+    bringen, ohne eine KI zu starten: ein Skript in `human-scripts/` führt
+    dieselben Schritte aus wie der Skill `update` (Config ergänzen, Backlog
+    prüfen, Cloud-Kopie), ruft dafür nur die vorhandenen Skripte in
+    `plugin/scripts/` auf und fragt im Terminal, wo der Skill die KI fragen
+    lässt. Es nimmt immer den Checkout, nie den Plugin-Cache, und stuft die
+    Cloud-Kopie nie auf eine ältere Version zurück.
+  - Completion criteria: 1. Das Skript läuft interaktiv und mit `--yes`,
+    `--set` und `--dry-run` und beschreibt in `--help`, welche Rückfragen
+    es gibt (Entscheidung, Bestätigung) und was es an die KI übergibt.
+    2. Es schreibt nichts ohne Bestätigung oder `--yes`; `--dry-run`
+    schreibt nie.
+    3. Eine Cloud-Kopie mit höherer Version als das Plugin wird nicht
+    überschrieben.
+    4. Ein Integrationstest deckt Config-Ergänzung, Cloud-Kopie,
+    Rückstufungsschutz und den Abbruch bei fremder Schema-Version ab.
+    5. Das README nennt das Skript.
+  - Summary: Ein Skript für die Konsole, das das Update eines Projekts
+    ohne KI durchführt. Es ist ein Wrapper um die vorhandenen Skripte; die
+    KI braucht es nur noch für Dokumente neu aktivierter Module und für
+    Schema-Migrationen. Umgesetzt und getestet (19 Integrationstests);
+    wartet auf die Bestätigung des Owners.
