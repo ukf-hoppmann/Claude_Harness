@@ -64,6 +64,7 @@ def git_ok(args: list[str], cwd: str | None = None) -> str:
 @dataclass
 class Settings:
     remote: str = "origin"
+    remote_explicit: bool = False  # per Config oder --remote gesetzt: kein Ausweichen auf einen anderen Remote
     base: str | None = None
     patterns: list[str] = field(default_factory=lambda: list(DEFAULT_PATTERNS))
     protected: list[str] = field(default_factory=lambda: list(DEFAULT_PROTECTED))
@@ -101,6 +102,7 @@ def load_config(root: str) -> Settings:
         if key in cfg and not (isinstance(cfg[key], str) and cfg[key].strip()):
             raise CleanupError(f"{path}: branch_cleanup.{key} muss ein nichtleerer String sein")
     s.remote = cfg.get("remote", s.remote)
+    s.remote_explicit = "remote" in cfg
     s.base = cfg.get("base")
     for key, attr in (("coding_patterns", "patterns"), ("protected", "protected")):
         if key in cfg:
@@ -154,7 +156,13 @@ def analyze(root: str, s: Settings, do_fetch: bool) -> tuple[list[Row], list[str
     warnings: list[str] = []
     remote = s.remote
     if git(["remote", "get-url", remote], root)[0] != 0:
-        raise CleanupError(f"Remote '{remote}' existiert nicht.")
+        available = git_ok(["remote"], root).split()
+        hint = ("Vorhandene Remotes: " + ", ".join(available) + ". Aufruf mit --remote NAME oder "
+                "remote = \"NAME\" in [branch_cleanup]") if available else "Das Repository hat keinen Remote"
+        if s.remote_explicit or len(available) != 1:
+            raise CleanupError(f"Remote '{remote}' existiert nicht. {hint}.")
+        remote = s.remote = available[0]
+        warnings.append(f"Remote 'origin' existiert nicht, es wird der einzige vorhandene Remote '{remote}' genutzt")
     fetch_url = git_ok(["remote", "get-url", remote], root)
     push_urls = git_ok(["remote", "get-url", "--push", "--all", remote], root).splitlines()
     push_urls = list(dict.fromkeys(push_urls))
@@ -321,6 +329,7 @@ def main(argv: list[str] | None = None) -> int:
         s = load_config(root)
         if args.remote:
             s.remote = args.remote
+            s.remote_explicit = True
         if args.base:
             s.base = args.base
         if args.pattern:
