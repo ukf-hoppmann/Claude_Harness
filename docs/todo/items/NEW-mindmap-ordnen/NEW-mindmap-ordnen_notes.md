@@ -1,0 +1,32 @@
+# NEW-mindmap-ordnen — Mindmap nach Arbeitszusammenhang ordnen und feiner gliedern
+
+## State
+
+- Goal/Status: Regeln in `todo` umgesetzt (Abschnitt „Topic tree (mindmap)“, Tool-Tabelle, Tests); Abnahme am ezf-ui-Beispiel steht aus (2026-12-03)
+- Next step: Owner probiert „Mindmap ordnen“ lokal in ezf-ui mit laufendem Viewer aus (2026-12-03)
+- Open: keine (2026-12-03)
+- Decided: Mindmap gliedert nach Arbeitszusammenhang, nicht nach Epic; Items werden direkt zugeordnet statt über das Epic geerbt (2026-12-03)
+- Decided: Ablauf „Mindmap ordnen“ auf Anfrage, Vorschlag vorher/nachher, ein Ja, dann Ausführung (2026-12-03)
+- Decided: Unterknoten ohne Frage; Hauptäste, Umbenennen, Verschieben nur nach Ja; Löschen, Markieren, andere Maps nur auf ausdrücklichen Wunsch (2026-12-03)
+- Decided: Eingaben der neuen Viewer-Tools stehen nicht in `api.md`, Verweis auf `tools/list` (2026-12-03)
+- References: `plugin/skills/todo/SKILL.md` (Topic tree), `api.md` (Tool-Tabelle), Test `test_todo_skill_topic_tree.py`; Vorgänger `STORY-061` (2026-12-03)
+
+State confirmed after entry 2026-12-03 — Mindmap gruppiert nach Arbeitszusammenhang (b5605150a0aa)
+
+## 2026-12-03 — Mindmap gruppiert nach Arbeitszusammenhang
+
+### Discussed
+
+- Problem: Die Mindmap von ezf-ui wiederholt nur die Epics; fast alle Items hängen „geerbt“ am Knoten ihres Epics. Zusammengehörende Arbeit liegt so weit auseinander, z. B. `STORY-026` (EPIC-004) und `STORY-027` (EPIC-005).
+- Optionen: (1) Unterknoten vorschlagen, wenn ein Knoten viele Items hat; (2) Ablauf „Mindmap ordnen“ auf Anfrage; (3) mehr Freiheit beim Anlegen von Knoten. Option 1 verworfen: Viele Items an einem Knoten heißen nicht, dass sie nicht zusammenpassen.
+- Der Viewer bietet alle nötigen Tools (update, move, unassign, get_item_node, Maps, Löschen/Wiederherstellen); `format.md` kann Verschieben und Zuordnen im Dateimodus schon (Regeln 3 und 5). Es fehlten nur die Regeln im Skill.
+
+### Decided
+
+- Optionen 2 und 3 umsetzen; Gruppierung nach Abhängigkeiten, gleichem Feature über Epics und gemeinsamer Infrastruktur; mindestens 2 Items je Unterknoten, höchstens 4 Ebenen.
+- Grenze: Unterknoten unter bestehenden Knoten ohne Frage (danach melden); neue Hauptäste, Umbenennen, Verschieben nur nach Ja oder in einem bestätigten Vorschlag; Löschen, Markieren, Entfernen der Zuordnung, andere Maps nur auf ausdrücklichen Wunsch. Owner hat die Grenze bestätigt.
+- Abnahmefall: ezf-ui, Selenium als Unterknoten von „Frontend-Grundlage“, `STORY-026` und `STORY-027` am selben Knoten.
+
+### Open
+
+- keine
