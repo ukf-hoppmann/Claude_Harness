@@ -26,6 +26,15 @@ class CopyProblemTest(base.PlanTestCase):
         self.assertIn("copy 1.0.0", message)
         self.assertIn("plugin 1.1.0", message)
 
+    def test_wanted_but_newer_says_to_update_the_plugin(self):
+        base.make_plugin(self.plugin, version="1.1.0")
+        self.export()
+        base.make_plugin(self.plugin, version="1.0.0")
+        message = self.problem(True)
+        self.assertIn("newer than this plugin", message)
+        self.assertIn("copy 1.1.0", message)
+        self.assertIn("Update the plugin", message)
+
     def test_not_wanted_and_no_copy_is_quiet(self):
         self.assertIsNone(self.problem(False))
 

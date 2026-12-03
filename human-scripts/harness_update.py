@@ -39,7 +39,7 @@ Ablauf (jeder Schritt druckt seine Nummer):
   5. Hinweise an die KI fuer das, was das Skript nicht kann.
   6. Cloud-Kopie (nur Root-Projekt): Status, Vorschau, nach Bestaetigung
      schreiben oder entfernen. Eine Kopie mit hoeherer Version als das Plugin
-     wird nie angeruehrt.
+     wird nie angeruehrt (das verweigert auch cloud_export.py selbst).
   7. Zusammenfassung: was geschrieben wurde, was zu committen ist.
 
 Wo das Skript fragt (und sonst nie):
@@ -420,13 +420,7 @@ def set_export(ui: Ui, root: Path, value: bool) -> bool:
     return True
 
 
-def do_export(ui: Ui, root: Path, plugin_v: str, copy_v: str) -> None:
-    old, new = version_tuple(copy_v), version_tuple(plugin_v)
-    if old and new and new < old:
-        ui.problem(f"Die Cloud-Kopie ({copy_v}) ist neuer als dieses Plugin ({plugin_v}) und wird nicht "
-                   f"zurueckgestuft. Diesen Checkout ({CHECKOUT}) auf {copy_v} oder neuer bringen "
-                   "(git pull) und den Lauf wiederholen.")
-        return
+def do_export(ui: Ui, root: Path) -> None:
     rc, lines = cloud(root)
     if rc != 0:
         ui.problem("cloud_export.py: " + " ".join(lines))
@@ -491,11 +485,15 @@ def step_cloud(ui: Ui, root: Path) -> None:
     info = dict(line.split(": ", 1) for line in lines if ": " in line)
     plugin_v, copy_v, status = info.get("plugin", "?"), info.get("copy", "none"), info.get("status", "?")
     ui.say(f"Plugin {plugin_v}, Kopie {copy_v}, Status {status}, cloud.export = {str(export).lower()}")
-    if export:
+    if status == "newer" and export:
+        ui.problem(f"Die Cloud-Kopie ({copy_v}) ist neuer als dieses Plugin ({plugin_v}); cloud_export.py "
+                   f"verweigert die Rueckstufung. Diesen Checkout ({CHECKOUT}) auf {copy_v} oder neuer "
+                   "bringen (git pull) und den Lauf wiederholen.")
+    elif export:
         if status == "current":
             ui.ok("Cloud-Kopie ist aktuell.")
         else:
-            do_export(ui, root, plugin_v, copy_v)
+            do_export(ui, root)
     elif status != "missing":
         ui.warn("cloud.export ist aus, das Projekt hat aber noch eine Kopie.")
         choice = ui.decide("cloud.copy_present", "Was soll mit der Kopie geschehen?\n"
@@ -504,12 +502,12 @@ def step_cloud(ui: Ui, root: Path) -> None:
         if choice == "remove":
             do_remove(ui, root)
         elif choice == "enable" and set_export(ui, root, True):
-            do_export(ui, root, plugin_v, copy_v)
+            do_export(ui, root)
     elif ui.decide("cloud.enable", "Cloud-Sitzungen laden das Plugin nicht; eine eingecheckte Kopie macht den\n"
                    "Harness dort wirksam. Cloud-Kopie fuer dieses Projekt einschalten?\n"
                    "(Wer keine Cloud-Sitzungen nutzt, antwortet no, oder startet mit --no-cloud.)",
                    ["yes", "no"], "no") == "yes" and set_export(ui, root, True):
-        do_export(ui, root, plugin_v, copy_v)
+        do_export(ui, root)
 
 
 # Hauptprogramm ------------------------------------------------------------------------------------------------

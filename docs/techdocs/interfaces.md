@@ -437,8 +437,10 @@ JSON auf stdin.
 - Aufruf: `python3 plugin/scripts/cloud_export.py <Projektordner> [--status |
   --remove] [--write]`; der Ordner enthält `.claude-harness/config.toml`.
   Ohne Option eine Vorschau, `--write` schreibt, `--status` meldet nur
-  `missing`, `current` oder `outdated`, `--remove` nimmt die Kopie wieder
-  heraus. Die Skills `init` und `update` rufen es auf; es gibt kein Netz und
+  `missing`, `current`, `outdated` oder `newer` (die Kopie stammt von einem
+  neueren Plugin als dem aufrufenden; dann verweigert der Export mit
+  `error:` und schreibt nichts, es gibt keine Rückstufung), `--remove` nimmt
+  die Kopie wieder heraus. Die Skills `init` und `update` rufen es auf; es gibt kein Netz und
   nichts wird ohne `--write` geschrieben.
 - Die Kopie besteht aus:
   - den Skills unter `.claude/skills/harness-<Name>/` (alle Skills des Plugins
