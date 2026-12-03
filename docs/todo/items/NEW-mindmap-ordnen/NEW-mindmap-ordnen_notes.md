@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Regeln in `todo` umgesetzt (Abschnitt „Topic tree (mindmap)“, Tool-Tabelle, Tests); Abnahme am ezf-ui-Beispiel steht aus (2026-12-03)
-- Next step: Owner probiert „Mindmap ordnen“ lokal in ezf-ui mit laufendem Viewer aus (2026-12-03)
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-03 bestätigt; Abnahmefall ezf-ui nicht in der Sitzung geprüft (2026-12-03)
+- Next step: keiner; Release mit 0.15.0 (2026-12-03)
 - Open: keine (2026-12-03)
 - Decided: Mindmap gliedert nach Arbeitszusammenhang, nicht nach Epic; Items werden direkt zugeordnet statt über das Epic geerbt (2026-12-03)
 - Decided: Ablauf „Mindmap ordnen“ auf Anfrage, Vorschlag vorher/nachher, ein Ja, dann Ausführung (2026-12-03)

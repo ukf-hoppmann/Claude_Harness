@@ -125,37 +125,3 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Format 3, dann API-Regel, dann Dateimodus-Mindmap, am Ende ein
     gemeinsames Release. Umgesetzt (A, B, C); wartet auf die Bestätigung
     des Owners, Release 0.15.0 vorbereitet.
-
-- `NEW-mindmap-ordnen` **Mindmap nach Arbeitszusammenhang ordnen und feiner gliedern**
-  - Type: Story.
-  - Parent: `EPIC-008`.
-  - Required for parent: No.
-  - Status: In progress.
-  - Created: 2026-12-03.
-  - Priority: Important.
-  - Dependencies: `STORY-061`.
-  - Goal: Die Mindmap des Viewers gliedert das Backlog nach
-    Arbeitszusammenhang statt nach Epic: Was zusammen umgesetzt werden
-    muss, steht am selben Knoten, auch über Epics hinweg. Der Skill `todo`
-    hat dafür einen Ablauf „Mindmap ordnen“ (Vorschlag, ein Ja des Owners,
-    Ausführung) und erlaubt der KI, beim Zuordnen Unterknoten unter
-    bestehenden Knoten selbst anzulegen. Hauptäste, Umbenennen und
-    Verschieben außerhalb des Ablaufs brauchen das Ja des Owners; Löschen,
-    Entfernen, Markieren und Übertragen in andere Maps nur auf
-    ausdrücklichen Wunsch.
-  - Completion criteria: 1. `SKILL.md` enthält den Abschnitt „Mindmap ordnen“ für API- und
-    Dateimodus mit Gruppierungsregeln (Abhängigkeiten, gleiches Feature
-    über Epics, gemeinsame Infrastruktur; mindestens 2 Items je
-    Unterknoten; direkte Zuordnung statt Erben über das Epic).
-    2. Die Regel beim Anlegen von Items erlaubt Unterknoten ohne Frage und
-    meldet sie danach; neue Hauptäste weiter nur nach Ja.
-    3. `api.md` listet alle Mindmap-Tools des Viewers mit der Spalte, wann
-    sie erlaubt sind; `format.md` verweist im Dateimodus auf den Ablauf.
-    4. Die Tests prüfen Tool-Liste, Ablauf und Grenzen; alle Tests sind
-    grün.
-    5. Abnahmefall ezf-ui: Ein Lauf schlägt Selenium als Unterknoten von
-    „Frontend-Grundlage“ vor und stellt `STORY-026` und `STORY-027` an
-    denselben Knoten (Prüfung durch den Owner im Projekt).
-  - Summary: Die Mindmap soll zeigen, was zusammen gebaut werden muss, nicht
-    nur die Epics wiederholen. Die KI ordnet auf Wunsch neu und darf
-    Unterknoten selbst anlegen.
