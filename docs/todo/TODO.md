@@ -59,7 +59,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `EPIC-010` **Weg von der Claude-Code-App: Harness und ToDo-Viewer über claude.ai nutzen**
   - Uid: 0bb9fc23-a57b-4616-b5b1-3cf7f0d8b9e9.
   - Type: Epic.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-14.
   - Area: Architektur.
   - Priority: Normal.
@@ -82,5 +82,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     der Stand ist danach lokal im Viewer.
   - Summary: Lokal bleibt die API des ToDo-Viewers, in der Cloud arbeitet
     der Harness mit den Markdown-Dateien im Repository; beide Seiten bleiben
-    über den Sync im Gleichstand. Offen: wie der Harness dort ohne Plugin
-    läuft.
+    über den Sync im Gleichstand. Alle vier Kriterien sind belegt, alle
+    Pflicht-Stories sind abgeschlossen; wartet auf die Bestätigung des
+    Owners. Offen, ohne Kriterium: Konflikt- und Merge-Marker-Fall im Sync
+    und die Stop-Hooks der Kopie in der Cloud sind nicht erprobt.

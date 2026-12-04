@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Harness und ToDo-Viewer über claude.ai nutzen. 2026-11-04 wieder geöffnet: Cloud-Sessions starten teils auf veraltetem Branch-Stand; neue Pflicht-Story STORY-052. 042 bis 047 abgeschlossen.
-- Next step: STORY-052 umsetzen. Außerdem in my_story_game: Testeintrag TASK-052 und Test-Note NOTE-001 beenden, main pushen (schließt Pull Request #2).
+- Goal/Status: Alle vier Kriterien belegt, alle Pflicht-Stories (042 bis 047, 052) abgeschlossen; Awaiting confirmation, wartet auf den Owner (2026-12-04)
+- Next step: Owner bestätigt oder nennt, was fehlt (2026-12-04)
 - Open:
   - Stop-Hooks der Kopie in der Cloud nicht beobachtet (kein Formatfehler zum Prüfen provoziert)
   - Pull Request, Konflikt und Merge-Marker im Sync nicht erprobt (lokales Merge statt Pull Request)
-  - Testeintrag TASK-052 und Test-Note NOTE-001 in my_story_game; main steht 3 Commits vor origin/main; Pull Request #2 offen
+  - Testeintrag TASK-052 und Test-Note NOTE-001 in my_story_game; Aufräumen und Push dort sind Sache des Owners (2026-10-22)
 - Decided:
   - Weg A: Harness als eingecheckte Kopie im Projekt (2026-10-16)
   - Lokal API, Cloud Dateien, Cloud-Erkennung automatisch (2026-10-16)
@@ -16,7 +16,7 @@
   - Wieder geöffnet für den Branch-Abgleich beim Start der Cloud-Session (STORY-052); Ausnahme von Architekturregel 2 und 5 freigegeben (2026-11-04)
 - References: STORY-042 bis STORY-047, STORY-052; sync-flow.md; README, Abschnitt Cloud-Sitzungen
 
-State confirmed after entry 2026-11-04 — Wieder geöffnet: Cloud-Session startet auf veraltetem Branch-Stand (a7637c6815cb)
+State confirmed after entry 2026-12-04 — Prüfung der Epic-Kriterien nach STORY-052 (e27c6788ee64)
 
 ## 2026-10-14 — Ausgangslage und offene Fragen
 
@@ -181,3 +181,22 @@ State confirmed after entry 2026-11-04 — Wieder geöffnet: Cloud-Session start
 
 - Epic wieder geöffnet, weil die Lösung zu seinem Ziel gehört (Harness über claude.ai nutzen); kein neues Epic. Neue Pflicht-Story für den Abgleich beim Start der Cloud-Session.
 - Abgleich im Session-Start des Plugins; die nötige Ausnahme von Architekturregel 2 (kein Netz) und 5 (nicht ins Projekt schreiben), eng auf Cloud-Sessions begrenzt, hat der Besitzer freigegeben.
+
+## 2026-12-04 — Prüfung der Epic-Kriterien nach STORY-052
+
+### Discussed
+
+- Kinder: STORY-042 bis 047 und STORY-052 sind Completed. Nach der Wiedereröffnung vom 2026-11-04 gibt es keine offene Pflicht-Story mehr.
+- Kriterium 1 (Harness in der Cloud ohne Plugin): STORY-047, Kopie im Projekt; seit v0.15.1 zusätzlich `human-scripts/harness_update.py` und Schutz vor Rückstufung der Kopie.
+- Kriterium 2 (lokal API, Cloud Dateimodus ohne Config-Änderung): STORY-042; läuft sichtbar, diese Cloud-Sitzung arbeitet im Dateimodus.
+- Kriterium 3 (Abgleich ohne Verlust, auch bei gleichen IDs): STORY-045, 046. Neu belegt am echten Viewer: Zwei Cloud-Sitzungen legten am 2026-12-03 parallel Items mit Platzhalter an (`NEW-update-skript`, `NEW-mindmap-ordnen`); der Sync machte daraus `STORY-062` und `STORY-063`, ohne Kollision, samt Umbenennung der Item-Ordner. Das schließt die Lücke aus STORY-046 (Platzhalter nicht am echten Viewer gesehen).
+- Kriterium 4 (Fremdprojekt in echter claude.ai-Sitzung): my_story_game am 2026-10-22 (Entscheidung in den Notes vom selben Tag).
+- Weiter nicht erprobt: Konflikt im Sync-Dialog, Merge-Marker, Formatfehler im Sync, Stop-Hooks der Kopie in der Cloud. Das sind keine Kriterien des Epics.
+
+### Decided
+
+- Kriterien erfüllt; Epic auf Awaiting confirmation gesetzt. Bestätigen oder Ablehnen ist Sache des Owners.
+
+### Open
+
+- Konflikt-, Merge-Marker- und Hook-Fall bei Bedarf in einer eigenen Story erproben, nicht Bedingung für dieses Epic.
