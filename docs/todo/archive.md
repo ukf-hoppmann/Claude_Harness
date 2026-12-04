@@ -2154,11 +2154,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     denselben Knoten (Prüfung durch den Owner im Projekt).
   - Summary: Die Mindmap zeigt, was zusammen gebaut werden muss, statt nur
     die Epics zu wiederholen. Die KI ordnet auf Wunsch neu und darf
-    Unterknoten selbst anlegen. Läuft im Release 0.15.0 mit.
+    Unterknoten selbst anlegen. Enthalten im Release v0.15.1.
   - Resolution: Vom Owner am 2026-12-03 bestätigt. Kriterien 1 bis 4
     erfüllt (Merge 1820afa, auf main); Kriterium 5 (Abnahmefall ezf-ui)
     nicht in dieser Sitzung geprüft, der Owner hat ohne diesen Lauf
-    bestätigt. Release mit 0.15.0.
+    bestätigt. Release: v0.15.1 (am 2026-12-03 war 0.15.0 vorgesehen;
+    dieses Tag gab es seit 2026-11-24, die Änderung steckt erst in v0.15.1).
 
 - `STORY-061` **Harness auf Backlog-Format Version 3 und die Mindmap des Viewers umstellen**
   - Uid: d7562db7-2bda-4289-b957-d82af979b701.
