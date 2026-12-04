@@ -126,7 +126,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     gemeinsames Release. Umgesetzt (A, B, C); wartet auf die Bestätigung
     des Owners, Release 0.15.0 vorbereitet.
 
-- `NEW-update-skript` **Update per Kommandozeile (human-scripts/harness_update.py)**
+- `STORY-062` **Update per Kommandozeile (human-scripts/harness_update.py)**
+  - Uid: 2e036a26-a5c6-443a-955f-0b0956c7af04.
   - Type: Story.
   - Parent: None.
   - Status: Awaiting confirmation.

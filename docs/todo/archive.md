@@ -3,7 +3,7 @@
 Completed and rejected work items, moved unchanged from `TODO.md` after the
 project owner's decision.
 
-Format: Claude_Harness backlog format version 2. The rules are defined in
+Format: Claude_Harness backlog format version 3. The rules are defined in
 `docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
@@ -2121,7 +2121,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     belegt; der Owner meldet sich, falls der Abgleich in der Praxis nicht
     funktioniert.
 
-- `NEW-mindmap-ordnen` **Mindmap nach Arbeitszusammenhang ordnen und feiner gliedern**
+- `STORY-063` **Mindmap nach Arbeitszusammenhang ordnen und feiner gliedern**
+  - Uid: 25933bcf-00ae-42c1-a552-52223f30a308.
   - Type: Story.
   - Parent: `EPIC-008`.
   - Required for parent: No.
