@@ -55,3 +55,124 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Spätere Umstellung von den Helfer-Skripten auf die nativen
     MCP-Tools des Viewers. Sie wartet auf STORY-049 und auf den Umbau des
     MCP-Servers im ToDo-Viewer.
+
+- `NEW-backlog-branch` **Backlog auf eigenem Branch, unabhängig vom Code-Branch**
+  - Type: Epic.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Backlog liegt auf einem eigenen Branch `backlog`, der parallel zu
+    den Code-Branches läuft und nie in sie gemergt wird. Lokal und in der Cloud
+    ist er als Worktree `.backlog/` eingehängt, wird automatisch committet und
+    gepusht und ist damit auf jedem Code-Branch derselbe, neueste Stand.
+    Details: Spec dieses Epics.
+  - Completion criteria: 1. Ein Wechsel des Code-Branches (z. B. devAns →
+    development) ändert die Dateien im Spiegel-Ordner des Viewers nicht.
+    2. Lokal werden Backlog-Änderungen ohne Zutun committet und auf `backlog`
+    gepusht (`push = "auto"`, Standard).
+    3. Eine Cloud-Session arbeitet auf dem neuesten `origin/backlog` und merged
+    ihre Backlog-Änderungen automatisch auf `backlog`.
+    4. Ein Projekt lässt sich mit dem Skript in `human-scripts/` umstellen, die
+    Historie des Backlogs bleibt erhalten.
+    5. Skills und technische Doku beschreiben den neuen Ablauf.
+  - Summary: Abgeschlossene Tasks wurden nach einem Branch-Wechsel wieder
+    offen, weil der Viewer den alten Dateistand übernahm. Der Backlog bekommt
+    deshalb einen eigenen Branch, der auf jedem Code-Branch gleich und aktuell
+    ist.
+
+- `NEW-backlog-config` **Config `[backlog]` für den Backlog-Branch**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die Projekt-Config kennt `[backlog]` mit `branch` (Standard
+    `backlog`), `worktree` (Standard `.backlog`) und `push` (`auto` oder
+    `manual`, Standard `auto`); `todo.path` darf in den Worktree zeigen.
+  - Completion criteria: 1. harness_config.py liest und prüft `[backlog]`,
+    Fehler werden mit Schlüssel und Wert gemeldet.
+    2. Ohne `[backlog]` verhält sich der Harness wie bisher.
+    3. Template, `docs/techdocs/configuration.md` und Tests sind angepasst.
+
+- `NEW-backlog-local` **Backlog-Worktree lokal: anlegen, aktualisieren, automatisch committen und pushen**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-backlog-config`.
+  - Goal: Lokal hängt der Harness den Branch `backlog` als Worktree ein, holt
+    beim Session-Start den neuesten Stand und committet und pusht die Dateien,
+    die der Viewer schreibt, automatisch auf `backlog`.
+  - Completion criteria: 1. Fehlt der Worktree, legt der Session-Start ihn an;
+    sonst `git pull --ff-only`, bei auseinandergelaufenen Ständen eine
+    Meldung statt eines automatischen Merges.
+    2. Änderungen im Worktree werden mit `Backlog: …` committet und bei
+    `push = "auto"` gepusht; ein abgelehnter Push wird per fetch und merge
+    nachgezogen und erneut versucht, ein Textkonflikt hält an und wird gemeldet.
+    3. Ein Wechsel des Code-Branches lässt den Worktree unverändert (Test).
+    4. Die Regel „Die KI pusht nie“ hat eine dokumentierte Ausnahme nur für
+    den Backlog-Branch.
+
+- `NEW-backlog-cloud` **Backlog-Branch in Cloud-Sessions: einhängen und automatisch mergen**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-backlog-config`.
+  - Goal: Eine Cloud-Session holt beim Start `origin/backlog`, hängt ihn als
+    Worktree ein, arbeitet dort im Backend `files` und merged ihre
+    Backlog-Änderungen automatisch auf `backlog` und pusht sie, getrennt vom
+    Code-Branch `claude/…`.
+  - Completion criteria: 1. Der Session-Start der Cloud-Kopie (bei
+    cloud_sync.py) legt `.backlog/` aus `origin/backlog` an.
+    2. Backlog-Änderungen werden committet, mit `origin/backlog` gemergt und
+    auf `backlog` gepusht; bei abgelehntem Push fetch, merge, erneuter
+    Versuch; ein Textkonflikt hält an und wird dem Owner gemeldet.
+    3. Platzhalter- und Uid-Regeln bleiben unverändert.
+    4. Die Prüfung im Backend `files` und `cloud_export.py` arbeiten mit dem
+    neuen Pfad.
+
+- `NEW-backlog-migration` **Umstellungsskript in human-scripts**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-backlog-config`.
+  - Goal: Ein Skript in `human-scripts/`, das der Owner selbst ausführt,
+    stellt ein Projekt auf den Backlog-Branch um.
+  - Completion criteria: 1. Erzeugt `backlog` per `git subtree split` aus dem
+    bisherigen Backlog-Ordner, mit Historie.
+    2. Entfernt den alten Ordner auf den angegebenen Code-Branches, trägt
+    `.backlog/` in `.gitignore` ein und setzt `[backlog]` in der Config.
+    3. Zeigt vor jedem schreibenden Schritt, was passiert (Probelauf als
+    Standard), und druckt Push-Befehle statt selbst zu pushen.
+    4. Nennt am Ende die Schritte im Viewer (Spiegel-Ordner neu melden).
+
+- `NEW-backlog-docs` **Skills und Doku auf den Backlog-Branch umstellen**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-backlog-local`, `NEW-backlog-cloud`.
+  - Goal: Skills und technische Doku beschreiben den Ablauf mit dem
+    Backlog-Branch.
+  - Completion criteria: 1. `todo/SKILL.md` (Committen), `sync-flow.md` und
+    der worktree-Skill (Backlog nicht mehr im Merge) sind angepasst.
+    2. `docs/techdocs` beschreibt Aufbau, Config und Umstellung.
+
+- `NEW-daily-backlog-branch` **Daily-Reports auf den Backlog-Branch verlegen**
+  - Type: Story.
+  - Parent: `NEW-backlog-branch`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Prospective.
+  - Dependencies: `NEW-backlog-docs`.
+  - Goal: Die Daily-Reports liegen als `.backlog/daily/` im selben Branch,
+    weil sie wie der Backlog die Arbeit beschreiben und nicht einen Code-Stand.
+  - Completion criteria: 1. `daily.path` darf in den Worktree zeigen.
+    2. Das Umstellungsskript kann die Daily-Reports mit umziehen.
