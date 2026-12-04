@@ -56,9 +56,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     MCP-Tools des Viewers. Sie wartet auf STORY-049 und auf den Umbau des
     MCP-Servers im ToDo-Viewer.
 
-- `NEW-backlog-branch` **Backlog auf eigenem Branch, unabhängig vom Code-Branch**
+- `EPIC-012` **Backlog auf eigenem Branch, unabhängig vom Code-Branch**
+  - Uid: 106c1b87-21a5-4db5-9694-91bc3bb6fd43.
   - Type: Epic.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Der Backlog liegt auf einem eigenen Branch `backlog`, der parallel zu
@@ -80,11 +82,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     deshalb einen eigenen Branch, der auf jedem Code-Branch gleich und aktuell
     ist.
 
-- `NEW-backlog-config` **Config `[backlog]` für den Backlog-Branch**
+- `STORY-064` **Config `[backlog]` für den Backlog-Branch**
+  - Uid: 25f2c54f-b7fe-40bc-a244-947b508db879.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Die Projekt-Config kennt `[backlog]` mit `branch` (Standard
@@ -95,13 +99,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Ohne `[backlog]` verhält sich der Harness wie bisher.
     3. Template, `docs/techdocs/configuration.md` und Tests sind angepasst.
 
-- `NEW-backlog-local` **Backlog-Worktree lokal: anlegen, aktualisieren, automatisch committen und pushen**
+- `STORY-065` **Backlog-Worktree lokal: anlegen, aktualisieren, automatisch committen und pushen**
+  - Uid: 873ee4d5-351a-4772-b74b-eff0fc566a1a.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Important.
-  - Dependencies: `NEW-backlog-config`.
+  - Dependencies: `STORY-064`.
   - Goal: Lokal hängt der Harness den Branch `backlog` als Worktree ein, holt
     beim Session-Start den neuesten Stand und committet und pusht die Dateien,
     die der Viewer schreibt, automatisch auf `backlog`.
@@ -115,13 +121,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Regel „Die KI pusht nie“ hat eine dokumentierte Ausnahme nur für
     den Backlog-Branch.
 
-- `NEW-backlog-cloud` **Backlog-Branch in Cloud-Sessions: einhängen und automatisch mergen**
+- `STORY-066` **Backlog-Branch in Cloud-Sessions: einhängen und automatisch mergen**
+  - Uid: 31ccef3b-5f4b-45ac-acc5-65a84181ef61.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Important.
-  - Dependencies: `NEW-backlog-config`.
+  - Dependencies: `STORY-064`.
   - Goal: Eine Cloud-Session holt beim Start `origin/backlog`, hängt ihn als
     Worktree ein, arbeitet dort im Backend `files` und merged ihre
     Backlog-Änderungen automatisch auf `backlog` und pusht sie, getrennt vom
@@ -135,13 +143,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Prüfung im Backend `files` und `cloud_export.py` arbeiten mit dem
     neuen Pfad.
 
-- `NEW-backlog-migration` **Umstellungsskript in human-scripts**
+- `STORY-067` **Umstellungsskript in human-scripts**
+  - Uid: b5bcb69a-ed7d-443e-8aa4-0345d75e094a.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Important.
-  - Dependencies: `NEW-backlog-config`.
+  - Dependencies: `STORY-064`.
   - Goal: Ein Skript in `human-scripts/`, das der Owner selbst ausführt,
     stellt ein Projekt auf den Backlog-Branch um.
   - Completion criteria: 1. Erzeugt `backlog` per `git subtree split` aus dem
@@ -152,26 +162,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Standard), und druckt Push-Befehle statt selbst zu pushen.
     4. Nennt am Ende die Schritte im Viewer (Spiegel-Ordner neu melden).
 
-- `NEW-backlog-docs` **Skills und Doku auf den Backlog-Branch umstellen**
+- `STORY-068` **Skills und Doku auf den Backlog-Branch umstellen**
+  - Uid: 221ac071-d357-4c22-a0f0-4d69fb3914d0.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Normal.
-  - Dependencies: `NEW-backlog-local`, `NEW-backlog-cloud`.
+  - Dependencies: `STORY-065`, `STORY-066`.
   - Goal: Skills und technische Doku beschreiben den Ablauf mit dem
     Backlog-Branch.
   - Completion criteria: 1. `todo/SKILL.md` (Committen), `sync-flow.md` und
     der worktree-Skill (Backlog nicht mehr im Merge) sind angepasst.
     2. `docs/techdocs` beschreibt Aufbau, Config und Umstellung.
 
-- `NEW-daily-backlog-branch` **Daily-Reports auf den Backlog-Branch verlegen**
+- `STORY-069` **Daily-Reports auf den Backlog-Branch verlegen**
+  - Uid: f420d5f7-e186-4386-8894-a7c5c08c4a9a.
   - Type: Story.
-  - Parent: `NEW-backlog-branch`.
+  - Parent: `EPIC-012`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Prospective.
-  - Dependencies: `NEW-backlog-docs`.
+  - Dependencies: `STORY-068`.
   - Goal: Die Daily-Reports liegen als `.backlog/daily/` im selben Branch,
     weil sie wie der Backlog die Arbeit beschreiben und nicht einen Code-Stand.
   - Completion criteria: 1. `daily.path` darf in den Worktree zeigen.

@@ -1,9 +1,9 @@
-# NEW-backlog-branch — Backlog auf eigenem Branch, unabhängig vom Code-Branch
+# EPIC-012 — Backlog auf eigenem Branch, unabhängig vom Code-Branch
 
 ## State
 
 - Goal/Status: Backlog auf eigenem Branch `backlog`, als Worktree `.backlog/` eingehängt; Entwurf steht, Stories angelegt, nichts umgesetzt (2026-12-04)
-- Next step: NEW-backlog-config umsetzen; vorher die offenen Punkte klären (2026-12-04)
+- Next step: STORY-064 umsetzen; vorher die offenen Punkte klären (2026-12-04)
 - Open:
   - Auslöser für Commit/Push lokal: Stop-Hook und Session-Start (Empfehlung) oder der Viewer selbst (2026-12-04)
   - Ob Backlog-Änderungen eines abgelehnten Cloud-PRs zurückgenommen werden müssen (2026-12-04)
@@ -17,7 +17,7 @@
   - Umstellung als Skript in `human-scripts/`, vom Owner ausgeführt (2026-12-04)
   - Daily-Reports später, als optionale Story (2026-12-04)
   - techdocs und development bleiben auf den Code-Branches (2026-12-04)
-- References: NEW-backlog-branch_spec.md; NEW-backlog-config, NEW-backlog-local, NEW-backlog-cloud, NEW-backlog-migration, NEW-backlog-docs, NEW-daily-backlog-branch; plugin/skills/todo/sync-flow.md
+- References: EPIC-012_spec.md; STORY-064, STORY-065, STORY-066, STORY-067, STORY-068, STORY-069; plugin/skills/todo/sync-flow.md
 
 State confirmed after entry 2026-12-04 — Ausarbeitung und Entscheidungen des Owners (5ac60663d893)
 
