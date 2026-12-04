@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle vier Kriterien belegt, alle Pflicht-Stories (042 bis 047, 052) abgeschlossen; Awaiting confirmation, wartet auf den Owner (2026-12-04)
-- Next step: Owner bestätigt oder nennt, was fehlt (2026-12-04)
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-04 bestätigt; alle vier Kriterien belegt (2026-12-04)
+- Next step: keiner (2026-12-04)
 - Open:
   - Stop-Hooks der Kopie in der Cloud nicht beobachtet (kein Formatfehler zum Prüfen provoziert)
   - Pull Request, Konflikt und Merge-Marker im Sync nicht erprobt (lokales Merge statt Pull Request)

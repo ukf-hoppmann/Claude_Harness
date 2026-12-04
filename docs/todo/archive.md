@@ -2239,3 +2239,38 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Skript mit --yes, --set, --dry-run und Hilfe zu den Rückfragen,
     Rückstufungsschutz für die Cloud-Kopie, 19 Integrationstests grün, README
     nennt das Skript; Release v0.15.1.
+
+- `EPIC-010` **Weg von der Claude-Code-App: Harness und ToDo-Viewer über claude.ai nutzen**
+  - Uid: 0bb9fc23-a57b-4616-b5b1-3cf7f0d8b9e9.
+  - Type: Epic.
+  - Status: Completed.
+  - Created: 2026-10-14.
+  - Area: Architektur.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Claude_Harness ist auch in Cloud-Sessions auf claude.ai/code
+    nutzbar, z. B. bei der Arbeit an ezf-ui, ohne die
+    Claude-Code-Desktop-App. Lokal arbeitet der Harness mit Backlog und
+    Notes über die API des ToDo-Viewers, in der Cloud über die
+    Markdown-Dateien im Repository. Beide Seiten bleiben über den Sync des
+    ToDo-Viewers (Git und Spiegel-Ordner) im Gleichstand.
+  - Completion criteria: 1. Geklärt und dokumentiert, wie Skill, Hooks und
+    Skripte des Harness in einer Cloud-Session eines Fremdprojekts (z. B.
+    ezf-ui) verfügbar sind; das Plugin selbst wird dort nicht geladen. 2.
+    Lokal gilt die API, in der Cloud der Dateimodus für Backlog und Notes;
+    die Umschaltung braucht keine Änderung der eingecheckten Config. 3. Der
+    Abgleich zwischen den Cloud-Dateien und der lokalen Datenbank ist
+    beschrieben und läuft ohne Verlust, auch bei gleichzeitiger Arbeit auf
+    beiden Seiten und bei gleichen IDs. 4. Ein Fremdprojekt läuft in einer
+    claude.ai-Session mit Harness, Backlog und Notes nachweislich durch, und
+    der Stand ist danach lokal im Viewer.
+  - Summary: Lokal bleibt die API des ToDo-Viewers, in der Cloud arbeitet
+    der Harness mit den Markdown-Dateien im Repository; beide Seiten bleiben
+    über den Sync im Gleichstand. Alle vier Kriterien sind belegt, alle
+    Pflicht-Stories sind abgeschlossen; wartet auf die Bestätigung des
+    Owners. Offen, ohne Kriterium: Konflikt- und Merge-Marker-Fall im Sync
+    und die Stop-Hooks der Kopie in der Cloud sind nicht erprobt.
+  - Resolution: Vom Owner am 2026-12-04 bestätigt. Kriterien 1 bis 4
+    erfüllt (Stories STORY-042 bis STORY-047 und STORY-052). Nicht erprobt
+    und ohne Kriterium: Konflikt und Merge-Marker im Sync sowie die
+    Stop-Hooks der Kopie in der Cloud.
