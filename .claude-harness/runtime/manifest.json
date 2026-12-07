@@ -72,7 +72,7 @@
     ".claude/skills/harness-todo/sync-flow.md": "12734a177f528d976d2be9adb7be7cf8d50ff7ec2b0d6905ec6b6fbf80a34dc7"
   },
   "format": 1,
-  "plugin_version": "0.15.3",
+  "plugin_version": "0.15.4",
   "settings_created": false,
   "settings_original": "{\n  \"extraKnownMarketplaces\": {\n    \"claude-harness-dev\": {\n      \"source\": {\n        \"source\": \"directory\",\n        \"path\": \"./\"\n      }\n    }\n  },\n  \"enabledPlugins\": {\n    \"claude-harness@claude-harness-dev\": true\n  },\n  \"worktree\": {\n    \"baseRef\": \"head\"\n  }\n}\n",
   "settings_written": "bbc493ca5c0e2f19010626e74ce55432ae713180316b3073b2548e8aa955b36c"
