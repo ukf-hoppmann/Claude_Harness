@@ -152,6 +152,11 @@ class ParseConfigTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ConfigError):
                 parse_config({"version": 1, "branch_cleanup": bad})
 
+    def test_rejects_invalid_semver_tags(self):
+        for bad in ("yes", 1):
+            with self.subTest(bad=bad), self.assertRaises(ConfigError):
+                parse_config({"version": 1, "semver": {"tags": bad}})
+
     def test_cloud_export(self):
         self.assertFalse(parse_config({"version": 1}).cloud_export)
         self.assertFalse(parse_config({"version": 1, "cloud": {}}).cloud_export)
@@ -170,6 +175,8 @@ class ParseConfigTest(unittest.TestCase):
         self.assertEqual(config.semver_file, PurePosixPath("docs/VERSION"))
         self.assertEqual(config.semver_sync, ())
         self.assertEqual(config.semver_paths, (PurePosixPath("."),))
+        self.assertTrue(config.semver_tags)
+        self.assertFalse(parse_config({"version": 1, "semver": {"tags": False}}).semver_tags)
         config = parse_config({
             "version": 1,
             "docs": {"root": "documentation"},

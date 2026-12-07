@@ -590,9 +590,17 @@ toten Links aus (Exit 1) oder `No dead links.`.
   Befunde wie beim Stop-Hook und die Commits seit dem letzten Release unter
   `semver.paths` (kurzer Hash, Datum, Betreff), älteste zuerst. Für das
   Root-Projekt zählen Commits in eingetragenen Teilprojekten nicht.
-- Letztes Release: der Tag `<Präfix><MAJOR.MINOR.PATCH>` mit der höchsten
-  Version (nicht dem jüngsten Datum). Präfix `v` im Root-Projekt,
-  `<Projektname>-v` in einem Teilprojekt. Andere Tags werden ignoriert.
+- Letztes Release: die höhere Version von zwei Kandidaten. Erstens der Tag
+  `<Präfix><MAJOR.MINOR.PATCH>` mit der höchsten Version (nicht dem jüngsten
+  Datum; nur bei `semver.tags = true`). Präfix `v` im Root-Projekt,
+  `<Projektname>-v` in einem Teilprojekt; andere Tags werden ignoriert.
+  Zweitens der letzte Commit, der die Versionsdatei geändert hat, mit der
+  Version, die er gesetzt hat (Anzeige `<Hash> (release commit)`). Bei
+  gleicher Version gilt der Tag. So bleibt der Schritt prüfbar, wenn Tags
+  fehlen, etwa in Cloud-Clones, die keine Tags holen, oder bei
+  `tags = false`. Ohne Tag und ohne Commit mit gültiger Version ist jede
+  gültige Version erlaubt. In einem flachen Clone (`--depth`) kann der
+  Release-Commit außerhalb der Historie liegen.
 - Das Skript liest nur; Versionsdatei, Spiegel-Dateien, Release-Commit und
   Tag schreibt Claude nach Skill `semver`.
 - Exit-Code 1, wenn das Modul im gewählten Projekt aus ist oder die Config
@@ -613,7 +621,7 @@ toten Links aus (Exit 1) oder `No dead links.`.
 | `<YYYY-MM-DD>_daily.md` | Markdown nach Vorlage | `plugin/templates/daily/daily.md`, Skill `daily` |
 | Systemdoku | Markdown nach Vorlagen | `plugin/templates/techdocs/` |
 | Versionsdatei (`semver.file`, Standard `docs/VERSION`) | eine Zeile `MAJOR.MINOR.PATCH` (Ganzzahlen ohne führende Nullen), keine Vorabversionen | Skill `semver` |
-| Release-Tag | annotierter Tag `<Präfix><Version>`, z. B. `v0.2.0`, `ezf-ui-v1.4.0` | Skill `semver` |
+| Release-Tag (optional, `semver.tags`) | annotierter Tag `<Präfix><Version>`, z. B. `v0.2.0`, `ezf-ui-v1.4.0`, auf dem Commit `Release <Tag>` | Skill `semver` |
 | `interfaces.md`, `interfaces/**` | Markdown, englisch, Doku des Wie für die AI (optional, keine Warnung bei fehlendem Index): Index mit einer Zeile und einem Link je Datei unterhalb von `interfaces/`; `X.md` darf neben einem Ordner `X/` stehen; Kataloge je Besitzer mit Tabelle `\| Building block \| Purpose \| Use when \| Details \|` (Details = Link) | `plugin/templates/development/interfaces.md`, `interface.md`, `catalog.md`, Skill `interfaces` |
 | `architecture.md`, `architecture/<Scope>.md` | Markdown, englisch, Regeln mit MUST/SHOULD/MAY; Abschnitt `## Scopes` mit Tabelle `\| Scope \| Paths \| Covers \|` (optional mit Spalte `Required reading`), optional `## Required on use` mit Tabelle `\| Uses \| Read \|`, optional `## Inherited rules` mit Tabelle `\| Project \| Rules \|` | `plugin/templates/development/architecture.md` und `scope.md` (Scope-Datei), Skill `architecture` |
 
