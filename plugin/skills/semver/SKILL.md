@@ -75,11 +75,24 @@ without questions.
 4. If `semver.tags` is `true`, create an annotated tag on that commit:
    `git tag -a <tag> -m "<tag>: <one-line reason>"`. With `tags = false`,
    create none.
-5. Do not push commit or tag on your own. Tell the owner that a tag is not
-   pushed (cloud sessions cannot push tags: their git proxy rejects tag refs
-   with HTTP 403; the owner pushes it from a local checkout:
-   `git push origin <tag>`). Without the tag on the remote nothing breaks:
-   `status` falls back to the release commit.
+5. Never push a tag yourself and do not try it: in cloud sessions
+   (`CLAUDE_CODE_REMOTE=true`) the git proxy rejects tag refs with HTTP 403,
+   and elsewhere the owner decides. Create the tag locally (step 4), so
+   `status` works in this session, and give the owner the command to run on
+   their own machine, in a fenced `bash` block with the real values. The tag
+   belongs on the release commit as it stands on the base branch: after a
+   merge commit or fast-forward that is the commit you made; after a squash
+   or rebase merge it is the new commit on the base branch (look it up with
+   `git log --grep "Release <tag>"`). Format:
+
+   ```bash
+   git fetch origin
+   git tag -a <tag> <release commit hash> -m "<tag>: <one-line reason>"
+   git push origin <tag>
+   ```
+
+   Without the tag on the remote nothing breaks: `status` finds the release
+   by its commit.
 6. Report the version, the step, and the reason. The release can be undone
    with `git tag -d <tag>` (if created) and `git revert <release commit>`.
 
