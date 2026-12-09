@@ -190,3 +190,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     weil sie wie der Backlog die Arbeit beschreiben und nicht einen Code-Stand.
   - Completion criteria: 1. `daily.path` darf in den Worktree zeigen.
     2. Das Umstellungsskript kann die Daily-Reports mit umziehen.
+
+- `NEW-eintrag-dateien` **Prüfen: eine Datei pro Backlog-Eintrag statt TODO.md/archive.md**
+  - Type: Story.
+  - Parent: `EPIC-012`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `STORY-066`.
+  - Goal: Anhand der Erfahrungen mit dem automatischen Mergen auf `backlog`
+    entscheiden, ob jeder Eintrag eine eigene Datei bekommt und `TODO.md`/
+    `archive.md` nur noch eine erzeugte Übersicht sind, damit parallele
+    Sessions sich beim Mergen seltener in die Quere kommen.
+  - Completion criteria: 1. Es ist belegt, wie oft und wo beim automatischen
+    Mergen auf `backlog` Konflikte in `TODO.md`/`archive.md` auftreten.
+    2. Der Projektverantwortliche hat entschieden, ob umgebaut wird.
+    3. Falls ja: Eine Spec für Format-Version 4 liegt vor, mit genau einer
+    Quelle pro Eintrag, einer nur per Skript erzeugten Übersicht, der
+    Migration und den nötigen Änderungen am ToDo-Viewer.
+  - Summary: Statt zweier großer Dateien könnte jeder Eintrag eine eigene
+    Datei bekommen. Wegen der Dateigröße lohnt das nicht; es lohnt sich nur,
+    wenn beim Mergen des Backlog-Branches echte Konflikte auftreten. Das wird
+    nach STORY-066 geprüft.

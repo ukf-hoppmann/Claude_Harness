@@ -6,5 +6,6 @@ Deleted:
 Items:
 - Claude_Harness:STORY-065
 - Claude_Harness:STORY-066
+- Claude_Harness:NEW-eintrag-dateien
 
 Worktree, Commit/Push und Merge des Backlog-Branches lokal und in Cloud-Sessions.
