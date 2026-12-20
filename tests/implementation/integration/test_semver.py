@@ -8,7 +8,7 @@ from pathlib import Path
 
 from helpers import SCRIPTS
 from projects import load_projects
-from semver import allowed_next, parse_version, status
+from semver import allowed_next, component_statuses, parse_version, status
 
 
 class VersionTest(unittest.TestCase):
@@ -195,6 +195,133 @@ class StatusTest(SemverRepoTest):
         self.assertEqual(a.tag_prefix, "A-v")
         self.assertEqual([c.subject for c in a.unreleased], ["change A"])
         self.assertEqual(a.findings, [])
+
+
+class ComponentsTest(SemverRepoTest):
+    """Frontend and backend in one repository with separate versions in one version file."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(
+            "tags = false\n"
+            '[semver.components.frontend]\npaths = ["frontend"]\nsync = ["frontend/package.json"]\n'
+            '[semver.components.backend]\npaths = ["backend"]\nsync = ["backend/VERSION.txt"]\n'
+        )
+        self.write("docs/VERSION", "frontend=1.0.0\nbackend=2.0.0\n")
+        self.write("frontend/package.json", '{"version": "1.0.0"}\n')
+        self.write("backend/VERSION.txt", "2.0.0\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "Release frontend-v1.0.0 and backend-v2.0.0")
+
+    def statuses(self):
+        projects = load_projects(self.project)
+        return {s.component: s for s in component_statuses(projects, projects.get("root"))}
+
+    def release(self, name, version, sync):
+        lines = {"frontend": "1.0.0", "backend": "2.0.0"}
+        text = (self.project / "docs/VERSION").read_text()
+        text = text.replace(f"{name}={lines[name]}", f"{name}={version}")
+        self.write("docs/VERSION", text)
+        self.write(sync, version + "\n" if sync.endswith(".txt") else '{"version": "%s"}\n' % version)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", f"Release {name}-v{version}")
+
+    def test_each_component_has_its_own_version_and_tag_prefix(self):
+        found = self.statuses()
+        self.assertEqual(list(found), ["frontend", "backend"])
+        self.assertEqual(found["frontend"].version, (1, 0, 0))
+        self.assertEqual(found["backend"].version, (2, 0, 0))
+        self.assertEqual(found["frontend"].tag_prefix, "frontend-v")
+        self.assertEqual(found["backend"].tag_prefix, "backend-v")
+        self.assertEqual(found["frontend"].findings, [])
+        self.assertEqual(found["backend"].findings, [])
+
+    def test_unreleased_commits_count_per_component(self):
+        self.commit("frontend/app.js", "ui change")
+        self.commit("backend/api.py", "api change")
+        self.commit("docs/notes.md", "docs only")
+        both = self.project / "frontend/shared.js"
+        both.write_text("x\n")
+        (self.project / "backend/shared.py").write_text("x\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "touches both")
+        found = self.statuses()
+        self.assertEqual([c.subject for c in found["frontend"].unreleased], ["ui change", "touches both"])
+        self.assertEqual([c.subject for c in found["backend"].unreleased], ["api change", "touches both"])
+
+    def test_release_of_one_component_leaves_the_other_untouched(self):
+        self.commit("frontend/app.js", "ui change")
+        self.commit("backend/api.py", "api change")
+        self.release("frontend", "1.0.1", "frontend/package.json")
+        found = self.statuses()
+        self.assertEqual(found["frontend"].last_version, (1, 0, 1))
+        self.assertEqual(found["frontend"].unreleased, [])
+        self.assertEqual(found["backend"].last_version, (2, 0, 0))
+        self.assertEqual([c.subject for c in found["backend"].unreleased], ["api change"])
+        self.assertEqual(found["frontend"].findings + found["backend"].findings, [])
+
+    def test_step_check_is_per_component(self):
+        self.write("docs/VERSION", "frontend=1.0.2\nbackend=2.0.0\n")
+        self.write("frontend/package.json", '{"version": "1.0.2"}\n')
+        found = self.statuses()
+        self.assertIn("more than one step above", found["frontend"].findings[0])
+        self.assertEqual(found["backend"].findings, [])
+
+    def test_sync_file_is_per_component(self):
+        self.write("backend/VERSION.txt", "1.9.0\n")
+        found = self.statuses()
+        self.assertEqual(found["frontend"].findings, [])
+        self.assertIn("backend/VERSION.txt does not contain 2.0.0", found["backend"].findings[0])
+
+    def test_version_file_problems(self):
+        self.write("docs/VERSION", "frontend=1.0.0\n")
+        found = self.statuses()
+        self.assertIn("backend", found["backend"].findings[0])
+        self.assertEqual(found["backend"].version_text, None)
+        self.write("docs/VERSION", "frontend=1.0\nbackend=2.0.0\nextra=1.0.0\n")
+        found = self.statuses()
+        self.assertTrue(any("MAJOR.MINOR.PATCH" in f for f in found["frontend"].findings))
+        self.assertTrue(any("extra" in f for f in found["frontend"].findings + found["backend"].findings))
+        self.write("docs/VERSION", "1.0.0\n")
+        self.assertTrue(self.statuses()["frontend"].findings)
+
+    def test_tags_are_read_with_their_prefix(self):
+        self.write_config(
+            '[semver.components.frontend]\npaths = ["frontend"]\n'
+            '[semver.components.backend]\npaths = ["backend"]\n'
+        )
+        self.git("tag", "frontend-v1.0.0")
+        self.git("tag", "backend-v1.5.0")
+        self.git("tag", "v9.0.0")
+        found = self.statuses()
+        self.assertEqual(found["frontend"].last_release, "frontend-v1.0.0")
+        self.assertEqual(found["backend"].last_version, (2, 0, 0))
+        self.assertIn("release commit", found["backend"].last_release)
+
+    def test_cli_prints_every_component_or_one(self):
+        self.commit("frontend/app.js", "ui change")
+        out = self.run_script("semver.py", "status").stdout
+        self.assertIn("Component: frontend", out)
+        self.assertIn("Component: backend", out)
+        self.assertIn("Version file: docs/VERSION (frontend=1.0.0)", out)
+        one = self.run_script("semver.py", "status", "--component", "backend").stdout
+        self.assertIn("Component: backend", one)
+        self.assertNotIn("Component: frontend", one)
+        self.assertEqual(self.run_script("semver.py", "status", "--component", "x").returncode, 1)
+
+    def test_stop_hook_names_the_component(self):
+        self.write("docs/VERSION", "frontend=1.0.2\nbackend=2.0.0\n")
+        self.write("frontend/package.json", '{"version": "1.0.2"}\n')
+        result = self.run_script("check_semver.py", payload={"session_id": "c1"})
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("frontend: version 1.0.2 is more than one step above", result.stderr)
+        self.assertNotIn("backend:", result.stderr)
+
+    def test_session_start_shows_every_component(self):
+        self.commit("frontend/app.js", "ui change")
+        out = self.run_script("session_start.py", payload={"source": "startup"}).stdout
+        self.assertIn("frontend 1.0.0; 1 unreleased commit(s) since", out)
+        self.assertIn("backend 2.0.0; 0 unreleased commit(s) since", out)
 
 
 class StatusCliTest(SemverRepoTest):

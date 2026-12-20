@@ -97,7 +97,7 @@ dann aus dem Worktree gelesen und relativ zu ihm bewertet.
 | Stop | `check_techdocs.py` | Erinnert einmal pro Projekt und Session, wenn Projektdateien, aber keine Systemdoku desselben Projekts geändert wurden; mit Teilprojekten nennt die Meldung jedes betroffene Projekt mit seinen Doku-Pfaden | Exit 2 + stderr |
 | Stop | `check_doclinks.py` | Prüft die in der Session geänderten Dokumente (siehe „Linkprüfung“); tote Links stehen als `<Datei>:<Zeile>: <Ziel>: <Grund>` in der Meldung (höchstens 20, bei Teilprojekten mit Projektordner davor). Die Liste bleibt, bis alle Links stimmen; danach wird sie geleert | Exit 2 + stderr |
 | Stop | `check_public_api.py` | Erinnert einmal pro Projekt und Session, wenn eine Datei aus `development.public_api` geändert wurde: Zuständigkeiten, Katalog, Schnittstellen-Doku und Verweise prüfen, Skills `claude-harness:architecture` und `claude-harness:interfaces` laden; die Meldung nennt Anzahl und ein Beispiel, mit Teilprojekten jedes betroffene Projekt. Nichts bei fehlenden Mustern, abgeschaltetem Teil `architecture`, ungültiger Config oder `stop_hook_active` | Exit 2 + stderr |
-| Stop | `check_semver.py` | Nur in einem Git-Repo. Meldet pro Projekt mit Modul `semver`: Versionsdatei fehlt oder enthält keine gültige Version; Version liegt unter dem letzten Release oder mehr als einen Schritt darüber; eine Spiegel-Datei fehlt oder enthält die Version nicht. Derselbe Befund wird einmal pro Projekt und Session gemeldet; mit Teilprojekten nennt die Meldung jedes Projekt samt Aufruf `semver.py status --project <Name>` | Exit 2 + stderr |
+| Stop | `check_semver.py` | Nur in einem Git-Repo. Meldet pro Projekt mit Modul `semver`: Versionsdatei fehlt oder enthält keine gültige Version; Version liegt unter dem letzten Release oder mehr als einen Schritt darüber; eine Spiegel-Datei fehlt oder enthält die Version nicht. Mit Komponenten beginnt jeder Befund mit dem Namen der Komponente (`frontend: …`). Derselbe Befund wird einmal pro Projekt, Komponente und Session gemeldet; mit Teilprojekten nennt die Meldung jedes Projekt samt Aufruf `semver.py status --project <Name>` | Exit 2 + stderr |
 
 Bei gesetztem `stop_hook_active` bleiben die Stop-Hooks still, damit keine
 Schleife entsteht.
@@ -582,9 +582,14 @@ toten Links aus (Exit 1) oder `No dead links.`.
 
 ## Skript `semver.py`
 
-- Aufruf: `python3 plugin/scripts/semver.py status [--project <Name>]` im
-  Projekt-Root (oder mit gesetztem `CLAUDE_PROJECT_DIR`). Ohne `--project`
-  gilt das Root-Projekt.
+- Aufruf: `python3 plugin/scripts/semver.py status [--project <Name>]
+  [--component <Name>]` im Projekt-Root (oder mit gesetztem
+  `CLAUDE_PROJECT_DIR`). Ohne `--project` gilt das Root-Projekt. Hat das
+  Projekt `semver.components`, gibt `status` jede Komponente aus (Zeile
+  `Component: <Name>`), mit `--component` nur eine; jede hat eigene Version,
+  Pfade, Spiegel-Dateien und Tag-Präfix (`<Name>-v`, in einem Teilprojekt
+  `<Projektname>-<Name>-v`). Das letzte Release per Release-Commit ist der
+  letzte Commit, der die Zeile `<Name>=` der Versionsdatei geändert hat.
 - `status`: Versionsdatei und Version, letztes Release, erlaubte nächste
   Versionen (unverändert, patch, minor, major), Tag-Format, Spiegel-Dateien,
   Befunde wie beim Stop-Hook und die Commits seit dem letzten Release unter
@@ -620,7 +625,7 @@ toten Links aus (Exit 1) oder `No dead links.`.
 | `TODO.md`, `archive.md`, `items/<ID>/` | Backlog-Format v2 (Markdown); Item-Notes mit Kopf `## State` (feste englische Marker, Stempelzeile mit Prüfsumme) über dem datierten Protokoll, Prüfsumme gemeinsam mit dem ToDo-Viewer | `plugin/skills/todo/format.md` (Abschnitt *Notes*) |
 | `<YYYY-MM-DD>_daily.md` | Markdown nach Vorlage | `plugin/templates/daily/daily.md`, Skill `daily` |
 | Systemdoku | Markdown nach Vorlagen | `plugin/templates/techdocs/` |
-| Versionsdatei (`semver.file`, Standard `docs/VERSION`) | eine Zeile `MAJOR.MINOR.PATCH` (Ganzzahlen ohne führende Nullen), keine Vorabversionen | Skill `semver` |
+| Versionsdatei (`semver.file`, Standard `docs/VERSION`) | eine Zeile `MAJOR.MINOR.PATCH` (Ganzzahlen ohne führende Nullen), keine Vorabversionen; mit `semver.components` je Komponente eine Zeile `<Name>=MAJOR.MINOR.PATCH` | Skill `semver` |
 | Release-Tag (optional, `semver.tags`) | annotierter Tag `<Präfix><Version>`, z. B. `v0.2.0`, `ezf-ui-v1.4.0`, auf dem Commit `Release <Tag>` | Skill `semver` |
 | `interfaces.md`, `interfaces/**` | Markdown, englisch, Doku des Wie für die AI (optional, keine Warnung bei fehlendem Index): Index mit einer Zeile und einem Link je Datei unterhalb von `interfaces/`; `X.md` darf neben einem Ordner `X/` stehen; Kataloge je Besitzer mit Tabelle `\| Building block \| Purpose \| Use when \| Details \|` (Details = Link) | `plugin/templates/development/interfaces.md`, `interface.md`, `catalog.md`, Skill `interfaces` |
 | `architecture.md`, `architecture/<Scope>.md` | Markdown, englisch, Regeln mit MUST/SHOULD/MAY; Abschnitt `## Scopes` mit Tabelle `\| Scope \| Paths \| Covers \|` (optional mit Spalte `Required reading`), optional `## Required on use` mit Tabelle `\| Uses \| Read \|`, optional `## Inherited rules` mit Tabelle `\| Project \| Rules \|` | `plugin/templates/development/architecture.md` und `scope.md` (Scope-Datei), Skill `architecture` |

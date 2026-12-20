@@ -188,6 +188,43 @@ class ParseConfigTest(unittest.TestCase):
         self.assertEqual(config.semver_sync, (PurePosixPath("package.json"), PurePosixPath("sub/Cargo.toml")))
         self.assertEqual(config.semver_paths, (PurePosixPath("src"), PurePosixPath("lib")))
 
+    def test_semver_components(self):
+        self.assertEqual(parse_config({"version": 1}).semver_components, ())
+        config = parse_config({
+            "version": 1,
+            "semver": {"components": {
+                "frontend": {"paths": ["frontend", "shared/"], "sync": ["frontend/package.json"]},
+                "backend": {"paths": ["backend"]},
+            }},
+        })
+        names = [c.name for c in config.semver_components]
+        self.assertEqual(names, ["frontend", "backend"])
+        frontend, backend = config.semver_components
+        self.assertEqual(frontend.paths, (PurePosixPath("frontend"), PurePosixPath("shared")))
+        self.assertEqual(frontend.sync, (PurePosixPath("frontend/package.json"),))
+        self.assertEqual(backend.sync, ())
+
+    def test_rejects_invalid_semver_components(self):
+        ok = {"paths": ["a"]}
+        cases = [
+            {"components": []},
+            {"components": {"Front": ok}},
+            {"components": {"1a": ok}},
+            {"components": {"a b": ok}},
+            {"components": {"a": "x"}},
+            {"components": {"a": {}}},
+            {"components": {"a": {"paths": []}}},
+            {"components": {"a": {"paths": ["/abs"]}}},
+            {"components": {"a": {"paths": ["a"], "sync": "x"}}},
+            {"components": {"a": {"paths": ["a"], "other": 1}}},
+            # paths and sync belong to the components once there are any
+            {"components": {"a": ok}, "paths": ["a"]},
+            {"components": {"a": ok}, "sync": ["package.json"]},
+        ]
+        for semver in cases:
+            with self.subTest(semver=semver), self.assertRaises(ConfigError):
+                parse_config({"version": 1, "semver": semver})
+
     def test_version_file_is_a_harness_file(self):
         config = parse_config({"version": 1, "semver": {"file": "VERSION"}})
         self.assertTrue(config.is_harness_file(PurePosixPath("docs/VERSION")))
